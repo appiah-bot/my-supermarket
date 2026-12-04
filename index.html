@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YAA AFRA SUPERMARKET</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background-color: #f2f7f2;
+      color: #222;
+    }
+
+    body.modal-open {
+      overflow: hidden;
+    }
+
+    header {
+      background-color: #176b3a;
+      color: white;
+      text-align: center;
+      padding: 24px 16px;
+    }
+
+    header h1 {
+      margin: 0 0 8px;
+    }
+
+    header p {
+      margin: 0 0 16px;
+    }
+
+    main {
+      max-width: 1000px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+
+    .products {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 18px;
+    }
+
+    .product,
+    .cart-box {
+      background-color: white;
+      padding: 16px;
+      margin: 12px 0;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .product img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      border-radius: 8px;
+      display: block;
+    }
+
+    .product h3 {
+      color: #176b3a;
+      margin-bottom: 8px;
+    }
+
+    .product h4 {
+      margin: 8px 0;
+      color: #555;
+    }
+
+    .product p {
+      margin: 8px 0;
+    }
+
+    button {
+      background-color: #176b3a;
+      color: white;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    button:hover {
+      background-color: #0f4e29;
+    }
+
+    button:disabled {
+      background-color: #999;
+      cursor: not-allowed;
+    }
+
+    .whatsapp-button {
+      background-color: #25d366;
+      margin: 5px;
+    }
+
+    .whatsapp-button:hover {
+      background-color: #128c7e;
+    }
+
+    .cart-box {
+      margin-top: 28px;
+    }
+
+    .cart-actions {
+      margin-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .cart-total {
+      font-size: 20px;
+      font-weight: bold;
+      color: #176b3a;
+    }
+
+    li {
+      margin: 8px 0;
+    }
+
+    .empty-cart {
+      color: #666;
+    }
+
+    /* Popup background */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background-color: rgba(0, 0, 0, 0.6);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+    }
+
+    /* Popup box */
+    .order-form-box {
+      background-color: white;
+      width: 100%;
+      max-width: 450px;
+      border-radius: 10px;
+      padding: 22px;
+      box-sizing: border-box;
+      position: relative;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.3);
+    }
+
+    .order-form-box h2 {
+      color: #176b3a;
+      margin-top: 0;
+    }
+
+    .close-button {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      background: transparent;
+      color: #333;
+      font-size: 28px;
+      padding: 2px 8px;
+    }
+
+    .close-button:hover {
+      background: #eee;
+      color: #000;
+    }
+
+    .order-form label {
+      display: block;
+      margin-top: 14px;
+      margin-bottom: 6px;
+      font-weight: bold;
+    }
+
+    .order-form input,
+    .order-form textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 11px;
+      border: 1px solid #bbb;
+      border-radius: 5px;
+      font-size: 15px;
+      font-family: Arial, sans-serif;
+    }
+
+    .order-form textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    .form-note {
+      font-size: 13px;
+      color: #666;
+      margin-top: 12px;
+    }
+
+    .form-error {
+      color: #b42318;
+      font-weight: bold;
+      min-height: 20px;
+    }
+
+    .submit-order-button {
+      width: 100%;
+      margin-top: 16px;
+      background-color: #25d366;
+    }
+
+    .submit-order-button:hover {
+      background-color: #128c7e;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>YAA AFRA SUPERMARKET</h1>
+    <p>NO MORE KUMASI AGAIN.</p>
+
+    <button id="chat-whatsapp-button" class="whatsapp-button">
+      Chat with us on WhatsApp
+    </button>
+  </header>
+
+  <main>
+    <h2>Popular Products</h2>
+
+    <section class="products">
+
+      <article class="product">
+        <img src="images/rice.webp" alt="Bag of rice">
+        <h3>Rice</h3>
+        <p>Price: GH₵60</p>
+        <button class="add-to-cart" data-name="Rice" data-price="60">Add to cart</button>
+      </article>
+
+      <article class="product">
+        <img src="images/Kalypo_Multifruta.jpg" alt="Box of Kalypo_Multifruta">
+        <h3>Kalypo</h3>
+        <h4>Available: All Type</h4>
+        <p>Price: GH₵5</p>
+        <button class="add-to-cart" data-name="Kalypo" data-price="5">Add to cart</button>
+      </article>
+
+      <article class="product">
+        <img src="images/milk.jpg" alt="Carton of milk">
+        <h3>Milk</h3>
+        <p>Price: GH₵8</p>
+        <button class="add-to-cart" data-name="Milk" data-price="8">Add to cart</button>
+      </article>
+
+      <article class="product">
+        <img src="images/ama oat.jpg" alt="Packet of oats">
+        <h3>Ama Oat</h3>
+        <h4>Available: 3</h4>
+        <p>Price: GH₵20</p>
+        <button class="add-to-cart" data-name="Ama Oats" data-price="20">Add to cart</button>
+      </article>
+
+      <article class="product">
+        <img src="images/beans.jpg" alt="Bag of beans">
+        <h3>Beans</h3>
+        <p>Price: GH₵6</p>
+        <button class="add-to-cart" data-name="Beans" data-price="6">Add to cart</button>
+      </article>
+
+      <article class="product">
+        <img src="images/Ginny Sunflower Oil.png" alt="Ginny sunflower oil">
+        <h3>Ginny Sunflower Oil</h3>
+        <h4>Available: 12</h4>
+        <p>Price: GH₵22</p>
+        <button class="add-to-cart" data-name="Ginny Sunflower Oil" data-price="22">Add to cart</button>
+      </article>
+
+      <article class="product">
+        <img src="images/H&H Sunflower Oil.png" alt="H and H sunflower oil">
+        <h3>H&amp;H Sunflower Oil</h3>
+        <h4>Available: 12</h4>
+        <p>Price: GH₵35</p>
+        <button class="add-to-cart" data-name="H&H Sunflower Oil" data-price="35">Add to cart</button>
+      </article>
+
+      <article class="product">
+        <img src="images/Turkey Sunflower Oil.png" alt="Turkey sunflower oil">
+        <h3>Turkey Sunflower Oil</h3>
+        <h4>Available: 12</h4>
+        <p>Price: GH₵35</p>
+        <button class="add-to-cart" data-name="Turkey Sunflower Oil" data-price="35">Add to cart</button>
+      </article>
+
+      <article class="product">
+        <img src="images/BonLife Sunflower oil (2).png" alt="BonLife sunflower oil">
+        <h3>BonLife Sunflower Oil</h3>
+        <h4>Available: 12</h4>
+        <p>Price: GH₵35</p>
+        <button class="add-to-cart" data-name="BonLife Sunflower Oil" data-price="35">Add to cart</button>
+      </article>
+
+      <article class="product">
+        <img src="images/Abena Milk.png" alt="Abena milk">
+        <h3>Abena Milk</h3>
+        <h4>Available: 12</h4>
+        <p>Price: GH₵8</p>
+        <button class="add-to-cart" data-name="Abena Milk" data-price="8">Add to cart</button>
+      </article>
+
+      <article class="product">
+        <img src="images/Popular Milk.png" alt="Popular milk">
+        <h3>Popular Milk</h3>
+        <h4>Available: 12</h4>
+        <p>Price: GH₵8</p>
+        <button class="add-to-cart" data-name="Popular Milk" data-price="8">Add to cart</button>
+      </article>
+
+      <article class="product">
+        <img src="images/Star KLEO Milk.png" alt="Star KLEO milk">
+        <h3>Star KLEO Milk</h3>
+        <h4>Available: 12</h4>
+        <p>Price: GH₵8</p>
+        <button class="add-to-cart" data-name="Star KLEO Milk" data-price="8">Add to cart</button>
+      </article>
+
+      <article class="product">
+        <img src="images/H&H Milk.png" alt="H and H milk">
+        <h3>H&amp;H Milk</h3>
+        <h4>Available: 12</h4>
+        <p>Price: GH₵8</p>
+        <button class="add-to-cart" data-name="H&H Milk" data-price="8">Add to cart</button>
+      </article>
+
+      <article class="product">
+        <img src="images/DOLLY Mackerel.png" alt="Dolly mackerel">
+        <h3>DOLLY Mackerel</h3>
+        <p>Size: Big</p>
+        <h4>Available: 12</h4>
+        <p>Price: GH₵18</p>
+        <button class="add-to-cart" data-name="DOLLY Mackerel Big" data-price="18">Add to cart</button>
+      </article>
+
+      <article class="product">
+        <img src="images/SISTER PILCHARDS.png" alt="Sister pilchards">
+        <h3>SISTER PILCHARDS</h3>
+        <p>Size: Big</p>
+        <h4>Available: 12</h4>
+        <p>Price: GH₵18</p>
+        <button class="add-to-cart" data-name="SISTER PILCHARDS Big" data-price="18">Add to cart</button>
+      </article>
+
+      <article class="product">
+        <img src="images/Ayekoo Mackerel.png" alt="Ayekoo mackerel">
+        <h3>Ayekoo Mackerel</h3>
+        <p>Size: Big</p>
+        <h4>Available: 12</h4>
+        <p>Price: GH₵18</p>
+        <button class="add-to-cart" data-name="Ayekoo Mackerel Big" data-price="18">Add to cart</button>
+      </article>
+
+      <article class="product">
+        <img src="images/ENA PA Mackerel.png" alt="Ena Pa mackerel">
+        <h3>ENA PA Mackerel</h3>
+        <p>Size: Big</p>
+        <h4>Available: 12</h4>
+        <p>Price: GH₵18</p>
+        <button class="add-to-cart" data-name="ENA PA Mackerel Big" data-price="18">Add to cart</button>
+      </article>
+
+      <article class="product">
+        <img src="images/FAMILY Mackerel.png" alt="Family mackerel">
+        <h3>FAMILY Mackerel</h3>
+        <p>Size: Big</p>
+        <h4>Available: 12</h4>
+        <p>Price: GH₵18</p>
+        <button class="add-to-cart" data-name="FAMILY Mackerel Big" data-price="18">Add to cart</button>
+      </article>
+
+      <article class="product">
+        <img src="images/Founty Mackerel.png" alt="Founty mackerel">
+        <h3>Founty Mackerel</h3>
+        <p>Size: Big</p>
+        <h4>Available: 12</h4>
+        <p>Price: GH₵18</p>
+        <button class="add-to-cart" data-name="Founty Mackerel Big" data-price="18">Add to cart</button>
+      </article>
+
+      <article class="product">
+        <img src="images/LOTUS Mackerel.png" alt="Lotus mackerel">
+        <h3>LOTUS Mackerel</h3>
+        <p>Size: Big</p>
+        <h4>Available: 12</h4>
+        <p>Price: GH₵18</p>
+        <button class="add-to-cart" data-name="LOTUS Mackerel Big" data-price="18">Add to cart</button>
+      </article>
+
+      <article class="product">
+        <img src="images/HonDi TOMATO MIX.png" alt="Hondi tomato mix">
+        <h3>HonDi TOMATO MIX</h3>
+        <p>Size: Big</p>
+        <h4>Available: 12</h4>
+        <p>Price: GH₵35</p>
+        <button class="add-to-cart" data-name="HonDi TOMATO MIX Big" data-price="35">Add to cart</button>
+      </article>
+
+      <article class="product">
+        <img src="images/SISTER PILCHARDS.png" alt="Sister pilchards">
+        <h3>SISTER PILCHARDS</h3>
+        <p>Size: Small</p>
+        <h4>Available: 12</h4>
+        <p>Price: GH₵6</p>
+        <button class="add-to-cart" data-name="SISTER PILCHARDS Small" data-price="6">Add to cart</button>
+      </article>
+
+      <article class="product">
+        <img src="images/Family Tomato Mix.png" alt="Family tomato mix">
+        <h3>Family TOMATO MIX</h3>
+        <p>Size: Medium</p>
+        <h4>Available: 12</h4>
+        <p>Price: GH₵6</p>
+        <button class="add-to-cart" data-name="Family TOMATO MIX Medium" data-price="6">Add to cart</button>
+      </article>
+
+            <article class="product">
+        <img src="images/Tasty Tom.jpg" alt="Family tomato mix">
+        <h3>Tasty Tom Jollof Mix</h3>
+        <p>Size: Medium</p>
+        <h4>Available: 12</h4>
+        <p>Price: GH₵15</p>
+        <button class="add-to-cart" data-name="Tasty Tom Jollof Mix" data-price="15">Add to cart</button>
+      </article>
+
+                  <article class="product">
+        <img src="images/Tasty Tom.jpg" alt="Family tomato mix">
+        <h3>Tasty Tom Jollof Mix</h3>
+        <p>Size: Big</p>
+        <h4>Available: 12</h4>
+        <p>Price: GH₵35</p>
+        <button class="add-to-cart" data-name="Tasty Tom Jollof Mix" data-price="35">Add to cart</button>
+      </article>
+
+                  <article class="product">
+        <img src="images/Tasty Tom.jpg" alt="Family tomato mix">
+        <h3>Tasty Tom Jollof Mix</h3>
+        <p>Size: Small</p>
+        <h4>Available: 12</h4>
+        <p>Price: GH₵10</p>
+        <button class="add-to-cart" data-name="Tasty Tom Jollof Mix" data-price="10">Add to cart</button>
+      </article>
+
+      <article class="product">
+        <img src="images/LUCKY STAR PILCHARDS.png" alt="Lucky Star pilchards">
+        <h3>LUCKY STAR PILCHARDS</h3>
+        <p>Size: Medium</p>
+        <h4>Available: 12</h4>
+        <p>Price: GH₵10</p>
+        <button class="add-to-cart" data-name="LUCKY STAR PILCHARDS Medium" data-price="10">Add to cart</button>
+      </article>
+
+      <article class="product">
+        <img src="images/10 MACKEREL.png" alt="10 mackerel">
+        <h3>10 MACKEREL</h3>
+        <p>Size: Medium</p>
+        <h4>Available: 12</h4>
+        <p>Price: GH₵10</p>
+        <button class="add-to-cart" data-name="10 MACKEREL Medium" data-price="10">Add to cart</button>
+      </article>
+
+      <article class="product">
+        <img src="images/LAMORE Tomato Mix .png" alt="Lamore tomato mix">
+        <h3>LAMORE Tomato Mix</h3>
+        <p>Size: Medium</p>
+        <h4>Available: 12</h4>
+        <p>Price: GH₵10</p>
+        <button class="add-to-cart" data-name="LAMORE Tomato Mix Medium" data-price="10">Add to cart</button>
+      </article>
+
+      <article class="product">
+        <img src="images/LAMORE Tomato Mix .png" alt="Lamore tomato mix">
+        <h3>LAMORE Tomato Mix</h3>
+        <p>Size: Big</p>
+        <h4>Available: 12</h4>
+        <p>Price: GH₵35</p>
+        <button class="add-to-cart" data-name="LAMORE Tomato Mix Big" data-price="35">Add to cart</button>
+      </article>
+
+          <article class="product">
+        <img src="images/Softcare.jpg" alt="Softcare pad">
+        <h3>Softcare Sanitary Pad</h3>
+        <p>Size: Big</p>
+        <h4>Available: 12</h4>
+        <p>Price: GH₵18</p>
+        <button class="add-to-cart" data-name="Softcare Sanitary Pad" data-price="18">Add to cart</button>
+      </article>
+
+          <article class="product">
+        <img src="images/yazz.jpg" alt="Yazz pad">
+        <h3>Yazz Sanitary Pad</h3>
+        <p>Size: Big</p>
+        <h4>Available: 12</h4>
+        <p>Price: GH₵18</p>
+        <button class="add-to-cart" data-name="Yazz Sanitary Pad" data-price="18">Add to cart</button>
+      </article>
+
+    </section>
+
+    <section class="cart-box">
+      <h2>Your Cart</h2>
+
+      <ul id="cart-list">
+        <li class="empty-cart">Your cart is empty.</li>
+      </ul>
+
+      <p id="cart-total" class="cart-total">Total: GH₵0</p>
+
+      <div class="cart-actions">
+        <button id="send-order-button" class="whatsapp-button" disabled>
+          Send order on WhatsApp
+        </button>
+
+        <button id="clear-cart-button">
+          Clear cart
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Order details popup -->
+  <div id="order-modal" class="modal-overlay">
+    <div class="order-form-box">
+      <button id="close-order-modal" class="close-button" type="button">
+        &times;
+      </button>
+
+      <h2>Delivery Details</h2>
+      <p>Please enter your details before sending the order.</p>
+
+      <form id="order-form" class="order-form">
+        <label for="customer-name">Customer name</label>
+        <input
+          type="text"
+          id="customer-name"
+          placeholder="Enter your name"
+          required
+        >
+
+        <label for="customer-location">Delivery location</label>
+        <textarea
+          id="customer-location"
+          placeholder="Enter your town, house number, landmark, or delivery address"
+          required
+        ></textarea>
+
+        <p class="form-note">
+          Do not enter your WhatsApp PIN, bank PIN, password, or ID number.
+        </p>
+
+        <p id="form-error" class="form-error"></p>
+
+        <button type="submit" class="submit-order-button">
+          Continue to WhatsApp
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const cart = [];
+
+    const cartList = document.getElementById("cart-list");
+    const cartTotal = document.getElementById("cart-total");
+    const sendOrderButton = document.getElementById("send-order-button");
+    const clearCartButton = document.getElementById("clear-cart-button");
+    const chatWhatsappButton = document.getElementById("chat-whatsapp-button");
+
+    const orderModal = document.getElementById("order-modal");
+    const orderForm = document.getElementById("order-form");
+    const closeOrderModalButton = document.getElementById("close-order-modal");
+    const customerNameInput = document.getElementById("customer-name");
+    const customerLocationInput = document.getElementById("customer-location");
+    const formError = document.getElementById("form-error");
+
+    // This is the supermarket WhatsApp number.
+    const whatsappNumber = "233248392757";
+
+    const buttons = document.querySelectorAll(".add-to-cart");
+
+    buttons.forEach(function(button) {
+      button.addEventListener("click", function() {
+        const productName = button.dataset.name;
+        const productPrice = Number(button.dataset.price);
+
+        cart.push({
+          name: productName,
+          price: productPrice
+        });
+
+        showCart();
+      });
+    });
+
+    function showCart() {
+      cartList.innerHTML = "";
+
+      if (cart.length === 0) {
+        const emptyItem = document.createElement("li");
+        emptyItem.className = "empty-cart";
+        emptyItem.textContent = "Your cart is empty.";
+        cartList.appendChild(emptyItem);
+
+        cartTotal.textContent = "Total: GH₵0";
+        sendOrderButton.disabled = true;
+        return;
+      }
+
+      let total = 0;
+
+      cart.forEach(function(product, index) {
+        const item = document.createElement("li");
+
+        item.textContent =
+          (index + 1) +
+          ". " +
+          product.name +
+          " - GH₵" +
+          product.price;
+
+        cartList.appendChild(item);
+        total = total + product.price;
+      });
+
+      cartTotal.textContent = "Total: GH₵" + total;
+      sendOrderButton.disabled = false;
+    }
+
+    function openWhatsApp(message) {
+      const whatsappLink =
+        "https://wa.me/" +
+        whatsappNumber +
+        "?text=" +
+        encodeURIComponent(message);
+
+      window.open(whatsappLink, "_blank");
+    }
+
+    function openOrderModal() {
+      if (cart.length === 0) {
+        return;
+      }
+
+      formError.textContent = "";
+      orderModal.classList.add("show");
+      document.body.classList.add("modal-open");
+      customerNameInput.focus();
+    }
+
+    function closeOrderModal() {
+      orderModal.classList.remove("show");
+      document.body.classList.remove("modal-open");
+    }
+
+    chatWhatsappButton.addEventListener("click", function() {
+      const message =
+        "Hello YAA AFRA SUPERMARKET. " +
+        "I would like to ask about your products.";
+
+      openWhatsApp(message);
+    });
+
+    sendOrderButton.addEventListener("click", function() {
+      openOrderModal();
+    });
+
+    closeOrderModalButton.addEventListener("click", function() {
+      closeOrderModal();
+    });
+
+    orderModal.addEventListener("click", function(event) {
+      if (event.target === orderModal) {
+        closeOrderModal();
+      }
+    });
+
+    document.addEventListener("keydown", function(event) {
+      if (event.key === "Escape") {
+        closeOrderModal();
+      }
+    });
+
+    orderForm.addEventListener("submit", function(event) {
+      event.preventDefault();
+
+      const customerName = customerNameInput.value.trim();
+      const customerLocation = customerLocationInput.value.trim();
+
+      if (customerName === "" || customerLocation === "") {
+        formError.textContent = "Please enter your name and location.";
+        return;
+      }
+
+      let total = 0;
+
+      const orderLines = cart.map(function(product, index) {
+        total = total + product.price;
+
+        return (
+          (index + 1) +
+          ". " +
+          product.name +
+          " - GH₵" +
+          product.price
+        );
+      });
+
+      const message =
+        "Hello YAA AFRA SUPERMARKET,\n\n" +
+        "I would like to place this order.\n\n" +
+        "Customer name: " +
+        customerName +
+        "\n" +
+        "Delivery location: " +
+        customerLocation +
+        "\n\n" +
+        "Items ordered:\n" +
+        orderLines.join("\n") +
+        "\n\n" +
+        "Total: GH₵" +
+        total +
+        "\n\n" +
+        "Please confirm availability and delivery details.";
+
+      closeOrderModal();
+      openWhatsApp(message);
+    });
+
+    clearCartButton.addEventListener("click", function() {
+      cart.length = 0;
+      showCart();
+    });
+
+    showCart();
+  </script>
+</body>
+</html>
